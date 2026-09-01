@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Házisertések szállítása ASP körzeteken belül</title>
+    <style>
+        :root {
+            --header-footer: #ffd8ce;
+            --body-bg: #ffffd7;
+            --ink: #17343e;
+            --border: #71848b;
+            --disabled: #d9d9d9;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; font-family: Arial, Helvetica, sans-serif; color: var(--ink); }
+        body { background: var(--body-bg); padding-bottom: 140px; }
+        
+        /* Fejléc - nem fix, mint a mintában */
+        header { 
+            background: var(--header-footer); 
+            padding: 18px 14px; 
+            text-align: center; 
+            border-bottom: 1px solid #7896a3;
+        }
+        h1 { 
+            font-size: clamp(1.15rem, 2.7vw, 1.8rem); 
+            line-height: 1.25; 
+            margin: 0 auto; 
+            max-width: 1100px; 
+        }
+        
+        main { width: min(1100px, 95vw); margin: 18px auto; }
+        .card { background: rgba(255,255,255,.42); border: 1px solid rgba(50,70,75,.28); border-radius: 12px; padding: 15px; margin-bottom: 13px; }
+        .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
+        label { font-weight: 700; line-height: 1.35; flex: 1 1 430px; }
+        .actions { display: flex; gap: 7px; flex-wrap: wrap; }
+        .btn { display: inline-block; text-decoration: none; color: #15343f; background: #eef8fc; border: 1px solid #6d8b98; border-radius: 7px; padding: 7px 10px; font-size: .88rem; font-weight: 700; }
+        .btn:hover { background: #fff; }
+        select { width: 100%; height: 46px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--ink); font-size: 1rem; padding: 8px 12px; cursor: pointer; }
+        select:disabled { background: var(--disabled); color: #777; cursor: not-allowed; }
+        .warning { position: fixed; z-index: 9999; display: none; background: #fff7d1; color: #5c4808; border: 1px solid #9a7a24; border-radius: 7px; padding: 9px 12px; box-shadow: 0 5px 18px rgba(0,0,0,.2); font-weight: 700; pointer-events: none; max-width: 300px; }
+        .result-title { font-weight: 800; font-size: 1.2rem; margin: 22px 0 8px; }
+        #result { background: #fff; border: 1px solid #777; border-radius: 9px; min-height: 460px; padding: 16px; white-space: pre-wrap; overflow: auto; line-height: 1.5; font-size: 1rem; }
+        .placeholder { color: #6c7477; }
+        
+        /* Lábléc - fix, az eredeti méretekkel */
+        footer { 
+            position: fixed; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            z-index: 100; 
+            background: var(--header-footer); 
+            border-top: 1px solid #7896a3; 
+            text-align: center; 
+            padding: 8px 12px; 
+            font-size: 0.60rem; 
+            line-height: 1.32; 
+            box-shadow: 0 -2px 10px rgba(0,0,0,.12); 
+        }
+        
+        @media (max-width: 650px) {
+            main { width: 96vw; margin-top: 10px; }
+            .card { padding: 12px; }
+            .btn { flex: 1 1 auto; text-align: center; }
+            #result { min-height: 360px; font-size: .96rem; }
+            footer { font-size: 0.70rem; padding: 7px 7px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Házisertések szállítása afrikai sertéspestis (ASP) betegség kitörés köré létrehozott védő- és megfigyelési körzeteken belül, védő- és megfigyelési körzetekből, ill. körzetekbe</h1>
+</header>
+
+<main>
+    <section class="card">
+        <div class="head">
+            <label for="purpose">1. Szállítás célja:</label>
+            <div class="actions"></div>
+        </div>
+        <select id="purpose">
+            <option value="">-- Kérem, válasszon --</option>
+            <option value="vágás">vágás</option>
+            <option value="továbbtartás">továbbtartás</option>
+        </select>
+    </section>
+
+    <section class="card">
+        <div class="head">
+            <label for="fromZone">2. Feladási létesítmény helye szerinti körzet:</label>
+            <div class="actions">
+                <a class="btn" href="https://terkepportal.nebih.gov.hu/?config=config.json" target="_blank" rel="noopener noreferrer">HU térkép</a>
+            </div>
+        </div>
+        <select id="fromZone" disabled>
+            <option value="">-- Kérem, válasszon --</option>
+        </select>
+    </section>
+
+    <section class="card">
+        <div class="head">
+            <label for="toZone">3. Rendeltetési létesítmény helye szerinti körzet:</label>
+            <div class="actions">
+                <a class="btn" href="https://terkepportal.nebih.gov.hu/?config=config.json" target="_blank" rel="noopener noreferrer">HU térkép</a>
+            </div>
+        </div>
+        <select id="toZone" disabled>
+            <option value="">-- Kérem, válasszon --</option>
+        </select>
+    </section>
+
+    <div class="result-title">Szállítás feltételei:</div>
+    <div id="result" class="placeholder">A szállítási feltételek a szükséges kiválasztások után jelennek meg.</div>
+</main>
+
+<div id="warning" class="warning">Haladjon sorban a kiválasztással!</div>
+
+<footer>
+    Készítette: dr. Pojendán Mária hatósági állatorvos a Bizottság (EU) 2023/594 végrehajtási rendelete, (EU) 2020/687 felhatalmazáson alapuló rendelete és egyéb előírások alapján.<br>
+    <strong>Felhívom a figyelmet, hogy az oldalon lévő információk csak tájékoztató jellegűek, a szállítási feltételeket minden esetben állatorvosával egyeztesse!</strong>
+</footer>
+
+<script>
+    // ########## ADATOK (a táblázat alapján) ##########
+    const DATA = [
+        // ---- vágás / védőkörzet / ... ----
+        {"purpose":"vágás","fromZone":"védőkörzet","toZone":"védőkörzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 29. cikk alapján:\n\nEngedélyezhető a szállítás a védőkörzeten belüli, a telephez lehető legközelebbi, hatóság által kijelölt vágóhídra, amennyiben:\n- rakodáskor a feladás szerint illetékes hatóság PLOMBÁVAL lezárja a szállítóeszközt, illetve e lezárás e hatóság felügyelete mellett történik;\n- kizárólag kijelölt útvonalon;\n- fő közúti útvonalakat előnyben részesítve;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- feladás helye szerinti hatóság meggyőződik arról, hogy a vágóhíd fogadja-e a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt a vágóhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- engedélyezés előtt a hatóság előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági látogatások kedvező eredménye.\n\n- illetékes ható­ságnak biztosítania kell, hogy a kiegészítő biológiai védelmi intézkedé­seket a berakodástól kezdve valamennyi szállítási művelet során alkal­mazzák egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az illetékes hatóság utasításainak megfelelően meg nem történik;\n\nSzállítási dokumentáció:\n- Sertés ENAR szállítólevél\n- Állattartó nyilatkozata\n- Állatorvosi bizonyítvány\nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését.\nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el. \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\nVágóhídon:\n- a vágóhíd üzemeltetője előzetesen értesíti a vágóhíd szerinti illetékes hatóságot az állatok fogadásának szándékáról;\n- a vágóhíd szerinti illetékes hatóság felügyeli, hogy a vágóhíd megfelelő eljárásokat alkalmaz annak biztosítására, hogy a védőkörzetből származó állatokat elkülönítve szállásolják el és (időben vagy térben elkülönítve) vágják le a más területről érkező állatoktól.\n- a vágóhíd szerintI illetékes hatóság megerősíti az állatok származási létesít­ménye  szerinti  illetékes hatóság  felé, hogy az  állatok levágásra kerültek és hogy  az  állatok vágás előtti és vágás utáni húsvizsgálatai nem  mutattak „A” kategóriájú betegségre utaló jeleket;\n- a vágóhíd szerinti illetékes hatóság felügyeli, hogy a vágóhíd felelős személye gondoskodjon azoknak a helyiségeknek a megtisztításáról és fertőtlenítéséről, ahol az állatokat elszállásolták és levágták;\n- amennyiben a létesítményben az (EU) 2020/687 fr VII. melléklet szerinti kockázatcsökkentő kezelés nem végezhető el, a vágóhíd szerint illetékes hatóság felügyeli, hogy az ilyen állatok húsát középen keresztezett ovális jelöléssel, leplombált járművel, KIZÁRÓLAG KEZELÉSRE szállítsák a védőkörezeten belüi vagy ahhoz lehető legközelebbi, hatósági állatorvosi felügyelet mellett működő kockázatcsökkentő kezelésre kijelölt feldolgozóba; \n- hatóság biztosítja, hogy az ilyen termékeket ne tárolják és szállítsák együtt más körzetekben tartott állatokból származó termékekkel."},
+        {"purpose":"vágás","fromZone":"védőkörzet","toZone":"felügyeleti körzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 29. cikk alapján:\n\nEngedélyezhető a szállítás a felügyeleti körzetbe, a telephez lehető legközelebbi, hatóság által kijelölt vágóhídra, amennyiben:\n- a védőkörzetben nincs lehetőség a levágásra;\n- rakodáskor a feladás szerint illetékes hatóság PLOMBÁVAL lezárja a szállítóeszközt, illetve e lezárás e hatóság felügyelete mellett történik;\n- kizárólag kijelölt útvonalon;\n- fő közúti útvonalakat előnyben részesítve;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- feladás helye szerinti hatóság meggyőződik arról, hogy a vágóhíd fogadja-e a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt a vágóhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- engedélyezés előtt a hatóság előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági látogatások kedvező eredménye.\n\n- illetékes ható­ságnak biztosítania kell, hogy a kiegészítő biológiai védelmi intézkedé­seket a berakodástól kezdve valamennyi szállítási művelet során alkal­mazzák egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az illetékes hatóság utasításainak megfelelően meg nem történik;\n\nSzállítási dokumentáció:\n- Sertés ENAR szállítólevél\n- Állattartó nyilatkozata\n- Állatorvosi bizonyítvány\nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését.\nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el. \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\nVágóhídon:\n- a vágóhíd üzemeltetője előzetesen értesíti a vágóhíd szerinti illetékes hatóságot az állatok fogadásának szándékáról;\n- a vágóhíd szerinti illetékes hatóság felügyeli, hogy a vágóhíd megfelelő eljárásokat alkalmaz annak biztosítására, hogy a védőkörzetből származó állatokat elkülönítve szállásolják el és (időben vagy térben elkülönítve) vágják le a más területről érkező állatoktól.\n- a vágóhíd szerintI illetékes hatóság megerősíti az állatok származási létesít­ménye  szerinti  illetékes hatóság  felé, hogy az  állatok levágásra kerültek és hogy  az  állatok vágás előtti és vágás utáni húsvizsgálatai nem  mutattak „A” kategóriájú betegségre utaló jeleket;\n- a vágóhíd szerinti illetékes hatóság felügyeli, hogy a vágóhíd felelős személye gondoskodjon azoknak a helyiségeknek a megtisztításáról és fertőtlenítéséről, ahol az állatokat elszállásolták és levágták;\n- amennyiben a létesítményben az (EU) 2020/687 fr VII. melléklet szerinti kockázatcsökkentő kezelés nem végezhető el, a vágóhíd szerint illetékes hatóság felügyeli, hogy az ilyen állatok húsát középen keresztezett ovális jelöléssel, leplombált járművel, KIZÁRÓLAG KEZELÉSRE szállítsák a lehető legközelebbi, hatósági állatorvosi felügyelet mellett működő kockázatcsökkentő kezelésre kijelölt feldolgozóba; \n- hatóság biztosítja, hogy az ilyen termékeket ne tárolják és szállítsák együtt más körzetekben tartott állatokból származó termékekkel."},
+        {"purpose":"vágás","fromZone":"védőkörzet","toZone":"védő- és felügyeleti körzeten kívüli terület","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 29. cikk alapján:\n\nEngedélyezhető a szállítás a felügyeleti körzethez lehető legközelebbi, hatóság által kijelölt vágóhídra, amennyiben:\n- a védőkörzetben és a felügyeleti körzetben nincs lehetőség a levágásra;\n- rakodáskor a feladás szerint illetékes hatóság PLOMBÁVAL lezárja a szállítóeszközt, illetve e lezárás e hatóság felügyelete mellett történik;\n- kizárólag kijelölt útvonalon;\n- fő közúti útvonalakat előnyben részesítve;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- feladás helye szerinti hatóság meggyőződik arról, hogy a vágóhíd fogadja-e a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt a vágóhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- engedélyezés előtt a hatóság előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági látogatások kedvező eredménye.\n\n- illetékes ható­ságnak biztosítania kell, hogy a kiegészítő biológiai védelmi intézkedé­seket a berakodástól kezdve valamennyi szállítási művelet során alkal­mazzák egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az illetékes hatóság utasításainak megfelelően meg nem történik;\n\nSzállítási dokumentáció:\n- Sertés ENAR szállítólevél\n- Állattartó nyilatkozata\n- Állatorvosi bizonyítvány\nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését.\nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el. \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\nVágóhídon:\n- a vágóhíd üzemeltetője előzetesen értesíti a vágóhíd szerinti illetékes hatóságot az állatok fogadásának szándékáról;\n- a vágóhíd szerinti illetékes hatóság felügyeli, hogy a vágóhíd megfelelő eljárásokat alkalmaz annak biztosítására, hogy a védőkörzetből származó állatokat elkülönítve szállásolják el és (időben vagy térben elkülönítve) vágják le a más területről érkező állatoktól.\n- a vágóhíd szerintI illetékes hatóság megerősíti az állatok származási létesít­ménye  szerinti  illetékes hatóság  felé, hogy az  állatok levágásra kerültek és hogy  az  állatok vágás előtti és vágás utáni húsvizsgálatai nem  mutattak „A” kategóriájú betegségre utaló jeleket;\n- a vágóhíd szerinti illetékes hatóság felügyeli, hogy a vágóhíd felelős személye gondoskodjon azoknak a helyiségeknek a megtisztításáról és fertőtlenítéséről, ahol az állatokat elszállásolták és levágták;\n- amennyiben a létesítményben az (EU) 2020/687 fr VII. melléklet szerinti kockázatcsökkentő kezelés nem végezhető el, a vágóhíd szerint illetékes hatóság felügyeli, hogy az ilyen állatok húsát középen keresztezett ovális jelöléssel, leplombált járművel, KIZÁRÓLAG KEZELÉSRE szállítsák a lehető legközelebbi, hatósági állatorvosi felügyelet mellett működő kockázatcsökkentő kezelésre kijelölt feldolgozóba; \n- hatóság biztosítja, hogy az ilyen termékeket ne tárolják és szállítsák együtt más körzetekben tartott állatokból származó termékekkel."},
+        
+        // ---- továbbtartás / védőkörzet / ... ----
+        {"purpose":"továbbtartás","fromZone":"védőkörzet","toZone":"védőkörzet","text":"TILOS A SZÁLLÍTÁS!"},
+        {"purpose":"továbbtartás","fromZone":"védőkörzet","toZone":"felügyeleti körzet","text":"TILOS A SZÁLLÍTÁS!"},
+        {"purpose":"továbbtartás","fromZone":"védőkörzet","toZone":"védő- és felügyeleti körzeten kívüli terület","text":"TILOS A SZÁLLÍTÁS!"},
+
+        // ---- vágás / felügyeleti körzet / ... ----
+        {"purpose":"vágás","fromZone":"felügyeleti körzet","toZone":"védőkörzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 29. cikk (3) bekezdés alapján:\n\nA hatóság engedélyezheti a szállítást a védőkörzeten kívül lévő telepről a védőkörzetben lévő, hatóság által kijelölt vágóhídra, amennyiben:\n- a szállítást kizárólag a kijelölt útvonalon végzik;\n- a fő közúti útvonalakat előnyben részesítve;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- hatóság meggyőződik arról, hogy a vágóhíd fogadja a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt az a vágódhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- hatósági előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági látogatások kedvező eredménye.\n\n- illetékes ható­ságnak  biztosítania kell, hogy a kiegészítő biológiai védelmi intézkedé­seket a berakodástól kezdve valamennyi szállítási művelet során alkal­mazzák, egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az  illetékes hatóság utasításainak megfelelően meg nem történik;\n\nSzállítási dokumentáció: \n- Sertés ENAR szállítólevél \n- Állattartó nyilatkozata \n- Állatorvosi bizonyítvány \nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését. \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.  \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\nVágóhídon:\n- az állatszállító eszközöket az állatok kirakodása után a hatóság felügyelete és ellenőrzése mellett, a hatóság előírásaival öszhangban tisztítják és fertőlenítik ASP ellen hatásos fertőtlenítüszer használatával (https://portal.nebih.gov.hu/afrikai-sertespestis). A tisztítás, fertőtlenítés végrehajtását dokumentálni kell melyet a hatóság ellenjegyez.\n- az állatokat a védőkörzetből származó más állatoktól elkülönítve szállásolják el, és azoktól elkülönítve vagy külön időpontban vágják le; \n- a kinyert friss hús darabolása, szállítása és tárolása a védőkörzetből származó állatokból nyert friss húsétól elkülönítve történik;\n- amennyiben a létesítményben az (EU) 2020/687 fr VII. melléklet szerinti kockázatcsökkentő kezelés nem végezhető el, a vágóhíd szerint illetékes hatóság felügyeli, hogy az ilyen állatok húsát középen keresztezett ovális jelöléssel, KIZÁRÓLAG KEZELÉSRE szállítsák a lehető legközelebbi, hatósági állatorvosi felügyelet mellett működő kockázatcsökkentő kezelésre kijelölt feldolgozóba;  \n- hatóság biztosítja, hogy az ilyen termékeket ne tárolják és szállítsák együtt más körzetekben tartott állatokból származó termékekkel."},
+        {"purpose":"vágás","fromZone":"felügyeleti körzet","toZone":"felügyeleti körzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 44. cikk (1) bekezdés alapján:\n\nEngedélyezhető a szállítás a felügyeleti körzeten belüli, a telephez lehető legközelebb lévő, a hatóság által kijelölt vágóhídra, amennyiben:\n- a fő közúti útvonalakat előnyben részesítve hajtják végre;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- hatóság meggyőződik arról, hogy a vágóhíd fogadja a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt a vágóhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- hatóság előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- állatok – beleértve a szállítandó állatokat is – kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- állatokból – beleértve a szállítandó állatokat is – vett minták kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági ellenőrzések kedvező eredménye.\n\nAz illetékes hatóság biztosítja, hogy az eltérések megadásakor a kiegészítő biológiai védelmi intézkedéseket a berakodástól kezdve valamennyi szállítási művelet során alkalmazzák, egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az illetékes hatóság utasításainak megfelelően meg nem történik.\n\nSzállítási dokumentáció: \n- Sertés ENAR szállítólevél \n- Állattartó nyilatkozata \n- Állatorvosi bizonyítvány \nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését. \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.  \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\nVágóhídon:\n- amennyiben a létesítményben az (EU) 2020/687 fr VII. melléklet szerinti kockázatcsökkentő kezelés nem végezhető el, a vágóhíd szerint illetékes hatóság felügyeli, hogy az ilyen állatok húsát középen keresztezett ovális jelöléssel, KIZÁRÓLAG KEZELÉSRE szállítsák a lehető legközelebbi, hatósági állatorvosi felügyelet mellett működő kockázatcsökkentő kezelésre kijelölt feldolgozóba;\n - hatóság biztosítja, hogy az ilyen termékeket ne tárolják és szállítsák együtt más körzetekben tartott állatokból származó termékekkel."},
+        {"purpose":"vágás","fromZone":"felügyeleti körzet","toZone":"védő- és felügyeleti körzeten kívüli terület","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 44. cikk (1) bekezdés alapján:\n\nEngedélyezhető a szállítás a telephez lehető legközelebbi korlátozott területen kívül található, hatóság által kijelölt vágóhídra, amennyiben:\n- a felügyeleti körzetben nincs lehetőség a levágásra;\n- a szállítást a fő közúti útvonalakat előnyben részesítve hajtják végre;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- hatóság meggyőződik arról, hogy a vágóhíd fogadja a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt a vágóhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- hatóság előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- állatok – beleértve a szállítandó állatokat is – kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- állatokból – beleértve a szállítandó állatokat is – vett minták kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági ellenőrzések kedvező eredménye.\n\nAz illetékes hatóság biztosítja, hogy az eltérések megadásakor a kiegészítő biológiai védelmi intézkedéseket a berakodástól kezdve valamennyi szállítási művelet során alkalmazzák, egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az illetékes hatóság utasításainak megfelelően meg nem történik.\n\nSzállítási dokumentáció: \n- Sertés ENAR szállítólevél \n- Állattartó nyilatkozata \n- Állatorvosi bizonyítvány A bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését. \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.  \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\nVágóhídon: \n- amennyiben a létesítményben az (EU) 2020/687 fr VII. melléklet szerinti kockázatcsökkentő kezelés nem végezhető el, a vágóhíd szerint illetékes hatóság felügyeli, hogy az ilyen állatok húsát középen keresztezett ovális jelöléssel, KIZÁRÓLAG KEZELÉSRE szállítsák a lehető legközelebbi, hatósági állatorvosi felügyelet mellett működő kockázatcsökkentő kezelésre kijelölt feldolgozóba;  \n- hatóság biztosítja, hogy az ilyen termékeket ne tárolják és szállítsák együtt más körzetekben tartott állatokból származó termékekkel."},
+
+        // ---- továbbtartás / felügyeleti körzet / ... ----
+        {"purpose":"továbbtartás","fromZone":"felügyeleti körzet","toZone":"védőkörzet","text":"TILOS A SZÁLLÍTÁS!"},
+        {"purpose":"továbbtartás","fromZone":"felügyeleti körzet","toZone":"felügyeleti körzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 45. cikk (2) bekezdés alapján:\n\nA hatóság szigorú felügyelet mellett engedélyezheti a szállítást felügyeleti körzeten belül található kijelölt telepre, amennyiben:\n- a szállítás ugyanazon ellátási lánc részét képező telepre történik, a  termelési ciklusnak  a  levágás  előtti  lezárása  céljából;\n- a feladó és a fogadó telep is rendelkezik a hatóság által kiadott üzemeltetésre vonatkozó engedéllyel (szakosított szaporítótelep ill. hízlalótelep);\n- a két telep szerződéses együttműködésben áll;\n- mindkét telep ASP szempontjából azonos állategészségügyi státuszú, kitöréssel nem érintettek és gyanú alatt nem állnak;\n- az állatok mozgatása egy irányban, a feladótól a fogadó létesítmény felé a termelési ciklus lezárása (véghizlalás) céljából történik;\n- a FELADÓ és a FOGADÓ telep a Bizottság (EU) 2023/594 végrehajtási rendelete szerinti MEGFELELŐ telep;\n- a szállítás során a fő közúti útvonalakat előnyben részesítve kell elvégezni;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- hatóság meggyőződik arról, hogy a telep fogadja a szállítmányt (amennyiben a telep másik megyében található a szállítási engedély kiadása előtt a telep szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n- a szállítás engedélyezését megelőzően az OJK elvégzi a származási telep kockázatértékelését, a megyei állategészségügyi főosztály elvégzi a szállításra és a rendeltetési telepre vonatkozó kockázatértékelést.\n\nA származási telepre vonatkozóan, elhanyagolható kockázatú minősítés az alábbi feltételek megléte esetén adható:\n- a telep minimum 15 napja megfigyelési körzetben van;\n- a származási hely nem áll járványügyi kapcsolatban egyetlen kitöréssel vagy gyanúval érintett sertésteleppel sem;\n- a kockázatértékelést megelőző 30 napban a Magyarországi Sertéstenyésztők és Sertéstartók Szövetsége (MSTSz) Sertéstelepi Minősítő Rendszerében (SMR) elvégzett auditja alapján:\n– a telep általános végső minősítése kék vagy zöld,\n– a külső járványvédelem összesített minősítése zöld,\n– a külső járványvédelem egyes fejezeteinek minősítése kék vagy zöld kategóriába tartozott;\n- az értékelés napjától számítva egy évre visszamenőleg rendelkezésre állnak a termelési-, elhullási-, gyógykezelési- és létszámadatok és azokat a telep a hatóság részére a hatóság által kért formában átadja;\n- a szállítandó állatok a származási telepen születtek;\n- a szállítandó állatok termeiben a szállítást megelőző 15 napban történt minden elhullás esetén minden elhullott állatból az ASP kimutatására irányuló, kedvező eredményű diagnosztikai vizsgálatot végeztek a Nébih ÁDI valamelyik intézetében vagy erre engedéllyel rendelkező magán laboratóriumban;\n- 48 órával a tervezett szállítás előtt a szállítandó állatokból az 5%-os előfordulás 95%-os biztonsággal történő kimutatására elegendő mennyiségű VÉRMINTÁT VESZNEK, melyeken az ÁDI budapesti intézetében vagy erre engedéllyel rendelkező magán laboratóriumban kedvező eredményű, ASP kimutatására irányuló PCR vizsgálatot végez. A mintákat úgy kell venni, hogy azok az összes olyan termet és fakkot reprezentatívan képviseljék, melyben szállítandó állat található.\n\nA szállítási körülményekre vonatkozóan, elhanyagolható kockázatú minősítés az alábbi feltételek megléte esetén adható:\n- a szállítást a kijelölt fő közúti útvonalon, sertéseket tartó létesítmények közelségét elkerülve végzik;\n- a rendeltetési hely eléréséig tilos a megállás és az állatok kirakodása;\n- a szállításra használt járművek:\n– üresen, tisztított, fertőtlenített állapotban érkeznek a telepre, a legutolsó szállítás időpontját igazoló menetlevelet és az azóta elvégzett tisztítás és fertőtlenítés elvégzését bizonyító dokumentumot a szállítás megkezdése előtt be kell mutatni;\n– az állatok kirakodását követően haladéktalanul, de legkésőbb 24 órán belül szigorított módon tisztítani és fertőtleníteni kell, olyan fertőtlenítőszerrel, mely a Nébih honlapján nyilvántartott ASP ellen kiemelten ajánlott fertőtlenítőszer listán szerepel;\n– a felügyeleti körzetből történő kiszállítást követő 72 órában sertést nem szállíthatnak kivéve ugyanazon szaporító telepről induló más szállítást.\n\nA rendeltetési telepre vonatkozóan elhanyagolható kockázatú minősítés az alábbi feltételek megléte esetén adható:\n- a telep a vaddisznókban megállapított betegség miatt elrendelt fertőzött vagy magas kockázatú területen kívül nem lehet;\n- véghizlalás céljából szerződéses kapcsolatban áll a származási teleppel;\n- a kockázatértékelést megelőző 30 napban a Magyarországi Sertéstenyésztők és Sertéstartók Szövetsége (MSTSz) Sertéstelepi Minősítő Rendszerében (SMR) elvégzett ellenőrzés, melynek során:\n – a külső járványvédelem összesített minősítése zöld\n – a külső járványvédelem egyes fejezeteinek minősítése kék vagy zöld kategóriába tartozott,\n- all in – all out rendszerben működik,\n- a szállítmány beérkezése után biztosíthatók-e az alábbi intézkedések:\n – az utolsó állat beszállítást követő 15 napig minden elhullott állaton kórbonctani vizsgálatot és a belőlük vett mintákból minden esetben ASP kimutatására irányuló laboratóriumi vizsgálatot is kell végezni. A kórbonctani vizsgálat a telepen vagy az ÁDI-ban, a laboratóriumi vizsgálat az ÁDI-ban, vagy ASP vizsgálatára engedéllyel rendelkező magán laboratóriumban végezhető el.\n – a rendeltetési telepre a megfigyelési körzetben érvényes tilalmak és előírások lépnek életbe, melyet a felelős állattartó írásos nyilatkozatában elfogad, és maradéktalanul betartja a megfelelő telepekre vonatkozó előírásokat. Az előírásokat mindaddig alkalmazni kell, amíg a származási helyen fennállnak a felügyeleti körzet miatt elrendelt intézkedések.\n\nSzállítási dokumentáció:  \n- Sertés ENAR szállítólevél  \n- Állattartó nyilatkozata  \n- Állatorvosi bizonyítvány  \nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését.  \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.   \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\n\nA hizlalási időszak vége előtt a telepen tilos az élő sertések be- és kiszállítása, a friss sertéshús és hústermékek, trágya és használt alom, bőr, irha és sörte kiszállítása, kivéve az ATEV általi elszállítást.\n\nA fogadó telepen a hizlalás végén történő kiszállítás hatósági állatorvosi felügyelet mellett történhet!\nAmennyiben a hizlalási időszak végén a feladó telep továbbra is felügyeleti körzetbe esik, a fogadó telepen a hízók vágóhídra történő szállítása és a belőlük kinyert hús forgalomba hozatala a Bizottság (EU) 2020/687 felhatalmazáson alapuló rendeletének 44. és 49. cikke szerint engedélyezhető, azaz ezen telepről származó sertések húsa CSAK MEGFELELŐ KOCKÁZATCSÖKKENTŐ KEZELÉST (hőkezelést) követően hozható forgalomba.\nA hizlalási idő alatt, az utolsó beszállítást követő 15 napot követő 3 napon belül hatósági állatorvosi ellenőrzést kell tartani, amelynek során\n      a) minden teremben el kell végezni legalább annyi állat klinikai vizsgálatát, ami lehetővé teszi a 10%-os előfordulás 95%-os biztonsággal történő kimutatását\n      b) minden teremben el kell végezni legalább annyi állat hőmérőzését, ami lehetővé teszi a 20%-os előfordulás 95%-os biztonsággal történő kimutatását\n      c) amennyiben a termelési, morbiditási, mortalitási adatok vagy a klinikai vizsgálatok felvetik az ASP gyanúját, minden teremben el kell végezni legalább annyi állat vérmintájának vételét (alvadásban gátolt és nem gátolt egyaránt), ami lehetővé teszi az 5%-os előfordulás 95%-os biztonsággal történő kimutatását. A vérmintákat az ÁDI-ba kell küldeni az ASP kimutatására irányuló szerológiai és PCR vizsgálatra.\n\nA fogadó telepen addig kell fenntartani az (EU) 2020/687 fr 40-42. cikk előírásait amíg a feladó telepen alkalmazzák a felügyeleti körzetre vonatkozó intézkedéseket (amíg tart a FEK időszaka)."},
+        {"purpose":"továbbtartás","fromZone":"felügyeleti körzet","toZone":"védő- és felügyeleti körzeten kívüli terület","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 45. cikk (2) bekezdés alapján:\n\nA hatóság szigorú felügyelet mellett engedélyezheti a szállítást felügyeleti körzeten kívül található kijelölt telepre, amennyiben:\n- a szállítás ugyanazon ellátási lánc részét képező telepre történik, a  termelési ciklusnak  a  levágás  előtti  lezárása  céljából;\n- a feladó és a fogadó telep is rendelkezik a hatóság által kiadott üzemeltetésre vonatkozó engedéllyel (szakosított szaporítótelep ill. hízlalótelep);\n- a két telep szerződéses együttműködésben áll;\n- mindkét telep ASP szempontjából azonos állategészségügyi státuszú, kitöréssel nem érintettek és gyanú alatt nem állnak;\n- az állatok mozgatása egy irányban, a feladótól a fogadó létesítmény felé a termelési ciklus lezárása (véghizlalás) céljából történik;\n- a FELADÓ és a FOGADÓ telep a Bizottság (EU) 2023/594 végrehajtási rendelete szerinti MEGFELELŐ telep;\n- a szállítás során a fő közúti útvonalakat előnyben részesítve kell elvégezni; \n- sertéstelepek elkerülésével; \n- kirakodás vagy megállás nélkül; \n- hatóság meggyőződik arról, hogy a telep fogadja a szállítmányt (amennyiben a telep másik megyében található a szállítási engedély kiadása előtt a telep szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n- a szállítás engedélyezését megelőzően az OJK elvégzi a származási telep kockázatértékelését, a megyei állategészségügyi főosztály elvégzi a szállításra és a rendeltetési telepre vonatkozó kockázatértékelést.\n\nA származási telepre vonatkozóan, elhanyagolható kockázatú minősítés az alábbi feltételek megléte esetén adható:\n- a telep minimum 15 napja megfigyelési körzetben van;\n- a származási hely nem áll járványügyi kapcsolatban egyetlen kitöréssel vagy gyanúval érintett sertésteleppel sem;\n- a kockázatértékelést megelőző 30 napban a Magyarországi Sertéstenyésztők és Sertéstartók Szövetsége (MSTSz) Sertéstelepi Minősítő Rendszerében (SMR) elvégzett auditja alapján:\n– a telep általános végső minősítése kék vagy zöld,\n– a külső járványvédelem összesített minősítése zöld,\n– a külső járványvédelem egyes fejezeteinek minősítése kék vagy zöld kategóriába tartozott;\n- az értékelés napjától számítva egy évre visszamenőleg rendelkezésre állnak a termelési-, elhullási-, gyógykezelési- és létszámadatok és azokat a telep a hatóság részére a hatóság által kért formában átadja;\n- a szállítandó állatok a származási telepen születtek;\n- a szállítandó állatok termeiben a szállítást megelőző 15 napban történt minden elhullás esetén minden elhullott állatból az ASP kimutatására irányuló, kedvező eredményű diagnosztikai vizsgálatot végeztek a Nébih ÁDI valamelyik intézetében vagy erre engedéllyel rendelkező magán laboratóriumban;\n- 48 órával a tervezett szállítás előtt a szállítandó állatokból az 5%-os előfordulás 95%-os biztonsággal történő kimutatására elegendő mennyiségű VÉRMINTÁT VESZNEK, melyeken az ÁDI budapesti intézetében vagy erre engedéllyel rendelkező magán laboratóriumban kedvező eredményű, ASP kimutatására irányuló PCR vizsgálatot végez. A mintákat úgy kell venni, hogy azok az összes olyan termet és fakkot reprezentatívan képviseljék, melyben szállítandó állat található.\n\nA szállítási körülményekre vonatkozóan, elhanyagolható kockázatú minősítés az alábbi feltételek megléte esetén adható:\n- a szállítást a kijelölt fő közúti útvonalon, sertéseket tartó létesítmények közelségét elkerülve végzik;\n- a rendeltetési hely eléréséig tilos a megállás és az állatok kirakodása;\n- a szállításra használt járművek:\n– üresen, tisztított, fertőtlenített állapotban érkeznek a telepre, a legutolsó szállítás időpontját igazoló menetlevelet és az azóta elvégzett tisztítás és fertőtlenítés elvégzését bizonyító dokumentumot a szállítás megkezdése előtt be kell mutatni;\n– az állatok kirakodását követően haladéktalanul, de legkésőbb 24 órán belül szigorított módon tisztítani és fertőtleníteni kell, olyan fertőtlenítőszerrel, mely a Nébih honlapján nyilvántartott ASP ellen kiemelten ajánlott fertőtlenítőszer listán szerepel;\n– a felügyeleti körzetből történő kiszállítást követő 72 órában sertést nem szállíthatnak kivéve ugyanazon szaporító telepről induló más szállítást.\n\nA rendeltetési telepre vonatkozóan elhanyagolható kockázatú minősítés az alábbi feltételek megléte esetén adható:\n- a telep a vaddisznókban megállapított betegség miatt elrendelt fertőzött vagy magas kockázatú területen kívül nem lehet;\n- véghizlalás céljából szerződéses kapcsolatban áll a származási teleppel;\n- a kockázatértékelést megelőző 30 napban a Magyarországi Sertéstenyésztők és Sertéstartók Szövetsége (MSTSz) Sertéstelepi Minősítő Rendszerében (SMR) elvégzett ellenőrzés, melynek során:\n – a külső járványvédelem összesített minősítése zöld\n – a külső járványvédelem egyes fejezeteinek minősítése kék vagy zöld kategóriába tartozott,\n- all in – all out rendszerben működik,\n- a szállítmány beérkezése után biztosíthatók-e az alábbi intézkedések:\n – az utolsó állat beszállítást követő 15 napig minden elhullott állaton kórbonctani vizsgálatot és a belőlük vett mintákból minden esetben ASP kimutatására irányuló laboratóriumi vizsgálatot is kell végezni. A kórbonctani vizsgálat a telepen vagy az ÁDI-ban, a laboratóriumi vizsgálat az ÁDI-ban, vagy ASP vizsgálatára engedéllyel rendelkező magán laboratóriumban végezhető el.\n – a rendeltetési telepre a megfigyelési körzetben érvényes tilalmak és előírások lépnek életbe, melyet a felelős állattartó írásos nyilatkozatában elfogad, és maradéktalanul betartja a megfelelő telepekre vonatkozó előírásokat. Az előírásokat mindaddig alkalmazni kell, amíg a származási helyen fennállnak a felügyeleti körzet miatt elrendelt intézkedések.\n\nSzállítási dokumentáció:  \n- Sertés ENAR szállítólevél  \n- Állattartó nyilatkozata  \n- Állatorvosi bizonyítvány  \nA bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését.  \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.   \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!\n\n\nA hizlalási időszak vége előtt a telepen tilos az élő sertések be- és kiszállítása, a friss sertéshús és hústermékek, trágya és használt alom, bőr, irha és sörte kiszállítása, kivéve az ATEV általi elszállítást.\n\nA fogadó telepen a hizlalás végén történő kiszállítás hatósági állatorvosi felügyelet mellett történhet!\nAmennyiben a hizlalási időszak végén a feladó telep továbbra is felügyeleti körzetbe esik, a fogadó telepen a hízók vágóhídra történő szállítása és a belőlük kinyert hús forgalomba hozatala a Bizottság (EU) 2020/687 felhatalmazáson alapuló rendeletének 44. és 49. cikke szerint engedélyezhető, azaz ezen telepről származó sertések húsa CSAK MEGFELELŐ KOCKÁZATCSÖKKENTŐ KEZELÉST (hőkezelést) követően hozható forgalomba.\nA hizlalási idő alatt, az utolsó beszállítást követő 15 napot követő 3 napon belül hatósági állatorvosi ellenőrzést kell tartani, amelynek során\n      a) minden teremben el kell végezni legalább annyi állat klinikai vizsgálatát, ami lehetővé teszi a 10%-os előfordulás 95%-os biztonsággal történő kimutatását\n      b) minden teremben el kell végezni legalább annyi állat hőmérőzését, ami lehetővé teszi a 20%-os előfordulás 95%-os biztonsággal történő kimutatását\n      c) amennyiben a termelési, morbiditási, mortalitási adatok vagy a klinikai vizsgálatok felvetik az ASP gyanúját, minden teremben el kell végezni legalább annyi állat vérmintájának vételét (alvadásban gátolt és nem gátolt egyaránt), ami lehetővé teszi az 5%-os előfordulás 95%-os biztonsággal történő kimutatását. A vérmintákat az ÁDI-ba kell küldeni az ASP kimutatására irányuló szerológiai és PCR vizsgálatra.\n\nA fogadó telepen addig kell fenntartani az (EU) 2020/687 fr 40-42. cikk előírásait amíg a feladó telepen alkalmazzák a felügyeleti körzetre vonatkozó intézkedéseket (amíg tart a FEK időszaka)."},
+
+        // ---- vágás / védő- és felügyeleti körzeten kívüli terület / ... ----
+        {"purpose":"vágás","fromZone":"védő- és felügyeleti körzeten kívüli terület","toZone":"védőkörzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 29. cikk (3) bekezdés alapján:\n\nA hatóság engedélyezheti a szállítást a védőkörzeten kívül lévő telepről a védőkörzetben lévő, hatóság által kijelölt vágóhídra, amennyiben:\n- a szállítást kizárólag a kijelölt útvonalon végzik;\n- a fő közúti útvonalakat előnyben részesítve;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- hatóság meggyőződik arról, hogy a vágóhíd fogadja a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt az a vágódhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- hatósági előzetesen értékeli a szállításból eredő kockázatokat a következők alapján:\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- létesítményben tartott -beleértve a mozgatandó állatokat is- állatok kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági látogatások kedvező eredménye.\n\n- illetékes ható­ságnak  biztosítania kell, hogy a kiegészítő biológiai védelmi intézkedé­seket a berakodástól kezdve valamennyi szállítási művelet során alkal­mazzák, egészen addig, amíg a kijelölt rendeltetési létesítményben a kirakodás az  illetékes hatóság utasításainak megfelelően meg nem történik;\n\nSzállítási dokumentáció: \n- Sertés ENAR szállítólevél \n- Állattartó nyilatkozata \n- Állatorvosi bizonyítvány A bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését. \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.  \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMEZÉS EREDMÉNYÉT!\n\nVágóhídon:\n- az állatokat a védőkörzetből származó más állatoktól elkülönítve szállásolják el, és azoktól elkülönítve vagy külön időpontban vágják le;\n- a kinyert friss hús darabolása, szállítása és tárolása a védőkörzetből származó állatokból nyert friss húsétól elkülönítve történik;\n- az állatszállító eszközöket az állatok kirakodása után a hatóság felügyelete és ellenőrzése mellett, a hatóság előírásaival öszhangban tisztítják és fertőlenítik ASP ellen hatásos fertőtlenítüszer használatával (https://portal.nebih.gov.hu/afrikai-sertespestis). A tisztítás, fertőtlenítés végrehajtását dokumentálni kell melyet a hatóság ellenjegyez."},
+        {"purpose":"vágás","fromZone":"védő- és felügyeleti körzeten kívüli terület","toZone":"felügyeleti körzet","text":"(EU) 2020/687 felhatalmazáson alapuló rendelet 44. cikk (3) bekezdés alapján:\n\nEngedélyezhető a szállítás felügyeleti körzetben lévő, hatóság által kijelölt vágóhídra, amennyiben:\n- a szállítást fő közúti útvonalakat előnyben részesítve végzik;\n- sertéstelepek elkerülésével;\n- kirakodás vagy megállás nélkül;\n- hatóság meggyőződik arról, hogy a vágóhíd fogadja a szállítmányt (amennyiben a vágóhíd másik megyében található a szállítási engedély kiadása előtt a vágóhíd szerint illetékes hatóságtól BEFOGADÓ NYILATKOZATOT kér);\n\n- hatóság értékeli a szállításból eredő kockázatot a következők alapján:\n-- állatok – beleértve a szállítandó állatokat is – kedvező eredményű KLINIKAI VIZSGÁLATA,\n-- állatokból – beleértve a szállítandó állatokat is – vett minták kedvező eredményű LABORATÓRIUMI VIZSGÁLATA,\n-- hatósági ellenőrzések kedvező eredménye.\n\nSzállítási dokumentáció: \n- Sertés ENAR szállítólevél \n- Állattartó nyilatkozata \n- Állatorvosi bizonyítvány A bizonyítványnak tartalmaznia kell az ASP miatt elrendelt korlátozás alatti terület megnevezését. \nHatósági állatorvos ellenjegyzi a szolgáltató állatorvos által kiállított Állatorvosi bizonyítványt és hatósági bélyegzőlenyomattal látja el.  \nAz ELLENJEGYZÉSNEK tartalmaznia kell a hatóság által elvégzett KOCKÁZATELEMZÉS EREDMÉNYÉT!"},
+        {"purpose":"vágás","fromZone":"védő- és felügyeleti körzeten kívüli terület","toZone":"védő- és felügyeleti körzeten kívüli terület","text":"Lásd a Bizottság (EU) 2023/594 végrehajtási rendelete és egyéb vonatkozó jogszabályok előírásait."},
+
+        // ---- továbbtartás / védő- és felügyeleti körzeten kívüli terület / ... ----
+        {"purpose":"továbbtartás","fromZone":"védő- és felügyeleti körzeten kívüli terület","toZone":"védőkörzet","text":"TILOS A SZÁLLÍTÁS!"},
+        {"purpose":"továbbtartás","fromZone":"védő- és felügyeleti körzeten kívüli terület","toZone":"felügyeleti körzet","text":"TILOS A SZÁLLÍTÁS!"},
+        {"purpose":"továbbtartás","fromZone":"védő- és felügyeleti körzeten kívüli terület","toZone":"védő- és felügyeleti körzeten kívüli terület","text":"Lásd a Bizottság (EU) 2023/594 végrehajtási rendelete és egyéb vonatkozó jogszabályok előírásait."}
+    ];
+
+    // ########## DOM ELEMEK ##########
+    const purpose = document.getElementById('purpose');
+    const fromZone = document.getElementById('fromZone');
+    const toZone = document.getElementById('toZone');
+    const result = document.getElementById('result');
+    const warning = document.getElementById('warning');
+
+    function lock(el, disabled) {
+        el.disabled = disabled;
+    }
+
+    function populateSelect(select, values) {
+        select.innerHTML = '<option value="">-- Kérem, válasszon --</option>';
+        const unique = [...new Set(values)].filter(v => v !== undefined && v !== null && v !== '');
+        unique.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = v;
+            select.appendChild(opt);
+        });
+    }
+
+    function showResult(text) {
+        if (text && text.trim() !== '') {
+            result.classList.remove('placeholder');
+            result.textContent = text;
+        } else {
+            result.classList.add('placeholder');
+            result.textContent = 'A szállítási feltételek a szükséges kiválasztások után jelennek meg.';
+        }
+    }
+
+    function warn(e) {
+        warning.style.display = 'block';
+        const x = e.clientX || (e.touches && e.touches[0].clientX);
+        const y = e.clientY || (e.touches && e.touches[0].clientY);
+        warning.style.left = Math.min(x + 10, window.innerWidth - 315) + 'px';
+        warning.style.top = Math.min(y + 10, window.innerHeight - 90) + 'px';
+        clearTimeout(window.warnTimer);
+        window.warnTimer = setTimeout(() => warning.style.display = 'none', 1800);
+    }
+
+    // ########## ESEMÉNYEK ##########
+    purpose.addEventListener('change', function() {
+        lock(fromZone, true);
+        lock(toZone, true);
+        populateSelect(fromZone, []);
+        populateSelect(toZone, []);
+        showResult('');
+
+        const purp = this.value;
+        if (!purp) return;
+
+        const possibleFromZones = DATA
+            .filter(r => r.purpose === purp)
+            .map(r => r.fromZone)
+            .filter(v => v && v !== '');
+        populateSelect(fromZone, possibleFromZones);
+        lock(fromZone, false);
+    });
+
+    fromZone.addEventListener('change', function() {
+        lock(toZone, true);
+        populateSelect(toZone, []);
+        showResult('');
+
+        const purp = purpose.value;
+        const fz = this.value;
+
+        if (!purp || !fz) return;
+
+        const possibleToZones = DATA
+            .filter(r => r.purpose === purp && r.fromZone === fz)
+            .map(r => r.toZone)
+            .filter(v => v && v !== '');
+
+        if (possibleToZones.length === 0) {
+            const row = DATA.find(r => r.purpose === purp && r.fromZone === fz);
+            showResult(row ? row.text : '');
+        } else {
+            populateSelect(toZone, possibleToZones);
+            lock(toZone, false);
+        }
+    });
+
+    toZone.addEventListener('change', function() {
+        const purp = purpose.value;
+        const fz = fromZone.value;
+        const tz = this.value;
+
+        if (!purp || !fz || !tz) {
+            showResult('');
+            return;
+        }
+
+        const row = DATA.find(r =>
+            r.purpose === purp &&
+            r.fromZone === fz &&
+            r.toZone === tz
+        );
+
+        showResult(row ? row.text : '');
+    });
+
+    // Figyelmeztetés letiltott menükre kattintáskor
+    [fromZone, toZone].forEach(el => {
+        el.addEventListener('mousedown', function(e) {
+            if (this.disabled) warn(e);
+        });
+        el.addEventListener('touchstart', function(e) {
+            if (this.disabled) warn(e.touches[0]);
+        }, { passive: true });
+    });
+
+    // Kezdeti állapot
+    lock(fromZone, true);
+    lock(toZone, true);
+    populateSelect(fromZone, []);
+    populateSelect(toZone, []);
+    showResult('');
+</script>
+</body>
+</html>
